@@ -2,6 +2,8 @@
 
 One page that shows and drives every running iOS simulator and Android emulator on this Mac. Streaming and input come from [baguette](https://github.com/tddworks/baguette), and iOS simulators boot lighter through SimSlim.
 
+![Vitrine streaming iOS simulators and an Android emulator side by side](docs/screenshot.webp)
+
 ## What it does
 
 - A live grid of every booted iOS simulator and running Android emulator. The tile you point at streams at up to 60 fps, the others at 15 fps.
@@ -49,3 +51,7 @@ Then open http://127.0.0.1:4545. The server starts `baguette serve` itself when 
 
 - [baguette](https://github.com/tddworks/baguette) by tddworks (Apache-2.0) does the capture, streaming and input.
 - SimSlim ships with MobAI.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
