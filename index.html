@@ -55,7 +55,7 @@
   .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .cap b { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cap span { color: var(--dim); font-size: 13px; white-space: nowrap; }
-  .bar { display: flex; align-items: center; gap: 8px; }
+  .bar { display: flex; align-items: center; gap: 6px; }
   .bar button { flex: 0 1 36px; min-width: 0; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; padding: 0; transition: border-color .2s; }
   .bar button:hover, .bar button:focus-visible { border-color: #fff; outline: none; }
   .bar button.off { margin-left: auto; }
@@ -75,6 +75,11 @@
 
   dialog { width: min(560px, 92vw); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: #141416; color: #fff; }
   dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+  #focus { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 26px 64px 24px; border: 0; border-radius: 0; background: transparent; }
+  #focus[open] { display: grid; grid-template-rows: auto 1fr; gap: 16px; }
+  #focus .tile { place-self: center; }
+  #focus::backdrop { background: rgba(11,11,12,.92); backdrop-filter: blur(14px); }
+  #focus .close { justify-self: end; }
   .dhead { display: flex; flex-direction: column; gap: 18px; padding: 28px 28px 20px; }
   .dhead h2 { margin: 0; font: 400 32px/1.1 var(--serif); }
   .dhead .row { display: flex; gap: 10px; }
@@ -126,6 +131,7 @@
   </div>
   <div class="dlist" id="list"></div>
 </dialog>
+<dialog id="focus" aria-label="Focused device"><button class="pill close" id="unfocus">Close</button></dialog>
 <dialog id="linker">
   <form class="dhead" id="link">
     <h2>Open a link</h2>
@@ -153,6 +159,7 @@ const icon = {
   power: '<path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0"/>',
   grip: '<circle cx="9" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.6" fill="currentColor" stroke="none"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 };
 const $ = (s) => document.querySelector(s);
 const grid = $('#grid');
@@ -204,6 +211,7 @@ function layout(t) {
   t.el.classList.toggle('turned', turned);
   t.frameEl.style.aspectRatio = turned ? `${h} / ${w}` : `${w} / ${h}`;
   t.screenEl.style.setProperty('--deg', `${platform(t.d) === 'ios' ? DEG[t.orient] : 0}deg`);
+  if (focused === t) fit(t);
 }
 
 // baguette takes touches in the portrait frame's points whatever way the device faces, so a click on a turned tile is turned back here
@@ -280,7 +288,7 @@ function makeTile(d) {
   const actions = platform(d) === 'ios'
     ? [['home', 'Home', press('home')], ['recents', 'App switcher', press('app-switcher')], ['lock', 'Lock', press('lock')]]
     : [['back', 'Back', press('back')], ['home', 'Home', press('home')], ['recents', 'Recent apps', press('app-switcher')], ['lock', 'Power', press('power')]];
-  actions.push(['rotate', 'Rotate', () => rotate(t)], ['power', 'Shut down', () => shutdown(t)]);
+  actions.push(['rotate', 'Rotate', () => rotate(t)], ['eye', 'Focus', () => (focused === t ? unfocus() : focusOn(t))], ['power', 'Shut down', () => shutdown(t)]);
   const bar = el.querySelector('.bar');
   for (const [i, name, fn] of actions) {
     const b = document.createElement('button');
@@ -288,6 +296,7 @@ function makeTile(d) {
     b.title = name;
     b.setAttribute('aria-label', `${name}, ${label(d)}`);
     if (i === 'power') b.className = 'off';
+    if (i === 'eye') { t.eye = b; b.setAttribute('aria-pressed', 'false'); }
     b.onclick = () => fn(b);
     bar.append(b);
   }
@@ -399,6 +408,36 @@ async function switchSlim(t, on) {
   slimFacts();
 }
 
+const spot = document.createComment('focus');
+let focused = null;
+
+function fit(t) {
+  const f = t.frameEl.getBoundingClientRect(), r = t.el.getBoundingClientRect();
+  const w = Math.min(innerWidth - 128, (innerHeight - 115 - (r.height - f.height)) * (f.width / f.height) + (r.width - f.width));
+  t.el.style.setProperty('--w', `${Math.floor(w)}px`);
+}
+
+function focusOn(t) {
+  if (focused) unfocus();
+  focused = t;
+  t.el.replaceWith(spot);
+  $('#focus').append(t.el);
+  $('#focus').showModal();
+  fit(t);
+  heat(t);
+  t.eye.setAttribute('aria-pressed', 'true');
+}
+
+function unfocus() {
+  const t = focused;
+  if (!t) return;
+  focused = null;
+  t.el.style.removeProperty('--w');
+  t.eye.setAttribute('aria-pressed', 'false');
+  spot.replaceWith(t.el);
+  if ($('#focus').open) $('#focus').close();
+}
+
 const savedOrder = () => JSON.parse(localStorage.vitrineOrder || '[]');
 
 function place(el) {
@@ -466,6 +505,7 @@ async function refresh() {
   const on = devices.filter((d) => d.state !== 'off' && d.state !== 'unavailable');
   for (const [id, t] of tiles) {
     if (t.busy || on.some((d) => d.id === id)) continue;
+    if (focused === t) unfocus();
     t.session?.stop(); t.screen?.detach(); t.keyboard?.detach(); t.el.remove(); tiles.delete(id);
     if (hot === t) hot = null;
   }
@@ -524,6 +564,9 @@ $('#link').onsubmit = openLink;
 $('#openLink').onclick = () => { showTargets(); $('#linker').showModal(); $('#url').focus(); };
 $('#closeLink').onclick = () => $('#linker').close();
 $('#arrange').onclick = () => arrange(!arranging);
+$('#unfocus').onclick = unfocus;
+$('#focus').addEventListener('close', unfocus);
+addEventListener('resize', () => focused && fit(focused));
 arrange(false);
 showRecent();
 

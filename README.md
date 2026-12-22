@@ -8,7 +8,8 @@ One page that shows and drives every running iOS simulator and Android emulator 
 
 - A live grid of every booted iOS simulator and running Android emulator. The tile you point at streams at up to 60 fps, the others at 15 fps.
 - Click to tap, drag to swipe, hold to long press. Click a screen, then type.
-- Home, lock, app switcher, back (Android), rotate and shut down on every tile.
+- Home, lock, app switcher, back (Android), rotate, focus and shut down on every tile.
+- The eye button opens one device large on its own, still fully usable, at full frame rate. Close or the eye button puts it back in the grid. Esc works too, unless you last clicked the screen, since keys then go to the device.
 - Boot any simulator or emulator from the page. iOS simulators boot through SimSlim, which turns off background services they don't need (about 4 GB down to about 1 GB each). Web services stay on, so deep links and universal links keep working.
 - Open one deep link on many devices at once from Open link, with a checkbox per device.
 - Rearrange the tiles with the grip button (six dots) next to Open link: drag a tile where you want it, or focus it and use the left and right arrow keys. Screens ignore input while the layout is unlocked, so press the check to finish. The order is saved in the browser.
