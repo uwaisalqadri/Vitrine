@@ -1,0 +1,13 @@
+{
+  "name": "vitrine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One page that shows and drives every iOS simulator and Android emulator on this Mac, built on baguette and SimSlim",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

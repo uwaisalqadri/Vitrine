@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrine</title>
+<style>
+  :root {
+    --bg: #0b0b0c; --dim: rgba(255,255,255,.62); --line: rgba(255,255,255,.2);
+    --serif: "Libre Baskerville", Baskerville, Georgia, serif;
+    --sans: Avenir, "Avenir Next", system-ui, sans-serif;
+    --w: 300px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: #fff; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; padding: 26px 64px; background: rgba(11,11,12,.72); backdrop-filter: blur(14px); }
+  .mark { font: 900 28px/1 var(--sans); letter-spacing: -.03em; }
+  nav { display: flex; gap: 30px; margin-left: auto; }
+  nav button { background: none; border: 0; padding: 4px 0; font-size: 18px; color: var(--dim); }
+  nav button[aria-pressed="true"] { color: #fff; text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+  label.size { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; }
+  label.size input { accent-color: #fff; width: 110px; }
+  .acts { display: flex; gap: 10px; }
+  .pill { background: transparent; border: 1px solid #fff; border-radius: 56px; padding: 12px 22px; font-weight: 500; font-size: 15px; white-space: nowrap; flex-shrink: 0; transition: background .2s, color .2s; }
+  .pill:hover, .pill:focus-visible { background: #fff; color: #000; outline: none; }
+
+  .hero { padding: 56px 64px 8px; }
+  h1 { margin: 0; font: 400 clamp(44px, 7vw, 104px)/1.04 var(--serif); letter-spacing: -.01em; }
+  .sub { margin: 22px 0 0; color: var(--dim); font-size: 17px; max-width: 760px; }
+  .sub b { color: #fff; font-weight: 500; }
+  .facts { margin-top: -10px; color: var(--dim); font-size: 13px; min-height: 19px; }
+  .facts .slim { color: #9be7b4; }
+  .facts button.tag { font: inherit; color: inherit; background: none; border: 1px solid #ffffff40; border-radius: 56px; padding: 1px 10px; cursor: pointer; }
+  .facts button.tag.slim { color: #9be7b4; }
+  .facts button.tag:hover:not(:disabled), .facts button.tag:focus-visible { border-color: #fff; outline: none; }
+  .facts button.tag:disabled { opacity: .5; cursor: default; }
+  .opt { display: flex; gap: 10px; align-items: center; color: var(--dim); font-size: 14px; }
+  .opt input { accent-color: #fff; width: 16px; height: 16px; }
+
+  main { display: flex; flex-wrap: wrap; justify-content: center; gap: 44px 32px; padding: 40px 64px 120px; }
+  .tile { width: var(--w); display: flex; flex-direction: column; gap: 14px; }
+  .card { border-radius: 20px; padding: 18px; transition: box-shadow .2s; }
+  .ios .card { background: radial-gradient(120% 90% at 50% 0%, #2e5a3e 0%, #183424 55%, #0e2017 100%); }
+  .android .card { background: radial-gradient(120% 90% at 50% 0%, #2c3270 0%, #161b45 55%, #0c0f2c 100%); }
+  .tile.hot .card { box-shadow: 0 0 0 1px rgba(255,255,255,.85); }
+  .frame { position: relative; container-type: size; aspect-ratio: 9 / 19.5; }
+  .screen { position: absolute; left: 50%; top: 50%; width: 100cqw; height: 100cqh; transform: translate(-50%, -50%) rotate(var(--deg, 0deg)); transition: transform .3s; border-radius: 14px; overflow: hidden; background: #000; touch-action: none; outline: none; }
+  .turned .screen { width: 100cqh; height: 100cqw; }
+  .screen:focus { box-shadow: 0 0 0 2px #fff; }
+  .screen canvas { display: block; width: 100%; height: 100%; }
+  .status { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: var(--dim); font: italic 400 20px var(--serif); }
+  .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .cap b { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cap span { color: var(--dim); font-size: 13px; white-space: nowrap; }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .bar button { flex: 0 1 36px; min-width: 0; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; padding: 0; transition: border-color .2s; }
+  .bar button:hover, .bar button:focus-visible { border-color: #fff; outline: none; }
+  .bar button.off { margin-left: auto; }
+  .bar button.off:hover { border-color: #ff7a7a; color: #ff7a7a; }
+  .pill[aria-pressed="true"] { background: #fff; color: #000; }
+  .pill.icon { width: 49px; height: 49px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--dim); transition: color .2s; }
+  .pill.icon:hover, .pill.icon[aria-pressed="true"] { background: none; color: #fff; }
+  .pill.icon:focus-visible { background: none; color: #fff; outline: 1px solid #fff; outline-offset: -4px; }
+  .pill.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .arranging .tile { cursor: grab; }
+  .arranging .card { outline: 1px dashed rgba(255,255,255,.5); outline-offset: 5px; }
+  .arranging .tile:focus-visible { outline: none; }
+  .arranging .tile:focus-visible .card { outline-style: solid; outline-color: #fff; }
+  .tile.dragging { opacity: .35; }
+  .bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .empty { width: 100%; text-align: center; padding: 72px 0; color: var(--dim); font: italic 400 28px var(--serif); }
+
+  dialog { width: min(560px, 92vw); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: #141416; color: #fff; }
+  dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+  .dhead { display: flex; flex-direction: column; gap: 18px; padding: 28px 28px 20px; }
+  .dhead h2 { margin: 0; font: 400 32px/1.1 var(--serif); }
+  .dhead .row { display: flex; gap: 10px; }
+  .dhead input:not([type]) { flex: 1; min-width: 0; background: transparent; border: 1px solid var(--line); border-radius: 56px; padding: 12px 20px; color: #fff; font: inherit; outline: none; }
+  .dhead input:not([type]):focus { border-color: #fff; }
+  .dlist { max-height: 58vh; overflow: auto; }
+  .dlist .item { display: flex; align-items: center; gap: 14px; padding: 14px 28px; border-top: 1px solid var(--line); }
+  .dlist .item b { font-weight: 500; }
+  .dlist .item span { color: var(--dim); font-size: 14px; margin-right: auto; }
+  .dlist .item input { accent-color: #fff; width: 16px; height: 16px; margin: 0; }
+  .dlist label.item { cursor: pointer; }
+  .dlist .pill { padding: 8px 18px; font-size: 14px; }
+  .dlist .none { padding: 18px 28px 28px; color: var(--dim); margin: 0; }
+  .dfoot { display: flex; justify-content: flex-end; gap: 10px; padding: 18px 28px 24px; border-top: 1px solid var(--line); }
+
+  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 9; background: #1c1c1e; border-radius: 10px; padding: 14px 22px; font-size: 15px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 720px) {
+    header { flex-wrap: wrap; gap: 16px 24px; padding: 18px 22px; }
+    nav { margin-left: 0; }
+    label.size { display: none; }
+    .hero { padding: 36px 22px 0; }
+    main { padding: 32px 22px 96px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark">vitrine</span>
+  <nav id="filter" aria-label="Platform filter">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="ios" aria-pressed="false">iOS</button>
+    <button data-f="android" aria-pressed="false">Android</button>
+  </nav>
+  <label class="size">Size <input type="range" id="size" min="220" max="720" step="10"></label>
+  <div class="acts"><button class="pill icon" id="arrange" aria-pressed="false"></button><button class="pill" id="openLink">Open link</button><button class="pill" id="add">Boot device</button></div>
+</header>
+<section class="hero">
+  <h1>Every simulator,<br>under one glass.</h1>
+  <p class="sub"><b id="count">Looking for devices</b>. Click to tap, drag to swipe, hold to long press. Click a screen, then type.</p>
+</section>
+<main id="grid"><p class="empty" id="empty" hidden>Nothing running. Boot a device to begin.</p></main>
+<dialog id="picker">
+  <div class="dhead">
+    <h2>Boot a device</h2>
+    <div class="row"><input id="search" placeholder="Search devices" aria-label="Search devices"><button class="pill" id="close">Close</button></div>
+    <label class="opt"><input type="checkbox" id="slim"> Slim iOS simulators with SimSlim (keeps web services, so deep links work)</label>
+  </div>
+  <div class="dlist" id="list"></div>
+</dialog>
+<dialog id="linker">
+  <form class="dhead" id="link">
+    <h2>Open a link</h2>
+    <div class="row"><input id="url" list="recent" placeholder="myapp://orders/42" aria-label="Deep link" autocomplete="off" spellcheck="false"><button class="pill" id="go">Open</button></div>
+    <datalist id="recent"></datalist>
+  </form>
+  <div class="dlist" id="targets"></div>
+  <div class="dfoot"><button class="pill" id="closeLink">Close</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+import { StreamSession } from '/stream/stream-session.js';
+import { Transport } from '/baguette/transport.js';
+import { Screen } from '/baguette/parts/screen.js';
+import { Keyboard } from '/baguette/parts/keyboard.js';
+
+const HOT = { fps: 60, scale: 1, bps: 6_000_000 };
+const COLD = { fps: 15, scale: 2, bps: 1_500_000 };
+const icon = {
+  home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  recents: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  rotate: '<path d="M20 12a8 8 0 11-2.34-5.66M20 4v5h-5"/>',
+  power: '<path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0"/>',
+  grip: '<circle cx="9" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.6" fill="currentColor" stroke="none"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+const $ = (s) => document.querySelector(s);
+const grid = $('#grid');
+const tiles = new Map();
+let devices = [], filter = 'all', hot = null, arranging = false, dragged = null;
+
+const enc = encodeURIComponent;
+const platform = (d) => (d.kind.platform === 'android' ? 'android' : 'ios');
+const label = (d) => (platform(d) === 'android' ? d.id.replaceAll('_', ' ') : d.name);
+const os = (d) => d.kind.os || 'Android';
+
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), Math.max(3200, msg.length * 60));
+}
+
+async function post(path) {
+  const r = await fetch(path, { method: 'POST' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw new Error(j.error || `${r.status} ${r.statusText}`);
+  return j;
+}
+
+function tune(t) {
+  const c = hot === t ? HOT : COLD;
+  t.session?.send({ type: 'set_fps', fps: c.fps });
+  t.session?.send({ type: 'set_scale', scale: c.scale });
+  t.session?.send({ type: 'set_bitrate', bps: c.bps });
+}
+
+function heat(t) {
+  if (hot === t) return;
+  const old = hot;
+  hot = t;
+  if (old) { old.el.classList.remove('hot'); tune(old); }
+  t.el.classList.add('hot');
+  tune(t);
+}
+
+const DEG = { 'portrait': 0, 'landscape-left': 90, 'portrait-upside-down': 180, 'landscape-right': 270 };
+
+function layout(t) {
+  const [w, h] = t.px || [9, 19.5];
+  const turned = platform(t.d) === 'ios' && t.orient.startsWith('landscape');
+  t.el.classList.toggle('turned', turned);
+  t.frameEl.style.aspectRatio = turned ? `${h} / ${w}` : `${w} / ${h}`;
+  t.screenEl.style.setProperty('--deg', `${platform(t.d) === 'ios' ? DEG[t.orient] : 0}deg`);
+}
+
+// baguette takes touches in the portrait frame's points whatever way the device faces, so a click on a turned tile is turned back here
+function unturn(t, cx, cy) {
+  const r = t.screenEl.getBoundingClientRect();
+  const u = (cx - r.left) / r.width, v = (cy - r.top) / r.height;
+  const deg = platform(t.d) === 'ios' ? DEG[t.orient] : 0;
+  const [xNorm, yNorm] = deg === 90 ? [v, 1 - u] : deg === 180 ? [1 - u, 1 - v] : deg === 270 ? [1 - v, u] : [u, v];
+  const { width, height } = t.screen.size;
+  return { x: xNorm * width, y: yNorm * height, xNorm, yNorm, inside: xNorm >= 0 && xNorm <= 1 && yNorm >= 0 && yNorm <= 1 };
+}
+
+function sized(t, w, h) {
+  t.status.hidden = true;
+  t.px = [w, h];
+  const land = w > h;
+  if (platform(t.d) === 'android') t.orient = land ? 'landscape-left' : 'portrait';
+  layout(t);
+  if (t.screen && t.land === land) return;
+  t.land = land;
+  const def = platform(t.d) === 'ios' ? t.def : { points: { width: w, height: h }, rect: { x: 0, y: 0, width: w, height: h }, viewport: { width: w, height: h } };
+  t.screen?.detach();
+  t.keyboard?.detach();
+  t.screen = new Screen(def, t.transport, { getOrientation: () => (platform(t.d) === 'ios' ? t.orient : 'portrait') });
+  t.screen.bindInteraction({ element: t.screenEl, overlayHost: t.screenEl, mapClientPoint: (cx, cy) => unturn(t, cx, cy) });
+  t.keyboard = new Keyboard({}, t.transport);
+  t.keyboard.attach(t.screenEl);
+}
+
+async function start(t) {
+  t.live = true;
+  try {
+    if (platform(t.d) === 'ios') t.def ??= (await (await fetch(`/devices/${enc(t.d.id)}/definition.json`)).json()).screen;
+  } catch { t.live = false; return; }
+  const s = new StreamSession({
+    // baguette's MJPEG tops out near 28 fps on the emulator while H.264 reaches 60, and MJPEG keeps the iOS streams off the hardware encoder
+    udid: t.d.id, format: platform(t.d) === 'android' ? 'avcc' : 'mjpeg', version: 'v2', canvas: t.canvas,
+    onOpen: () => tune(t),
+    onSize: (w, h) => sized(t, w, h),
+    onPaint: () => { if (!t.status.hidden) t.status.hidden = true; },
+    onFps: (f) => { t.meta.textContent = `${os(t.d)} · ${Math.round(f)} fps`; },
+    onClose: () => { if (t.session !== s) return; t.live = false; t.status.hidden = false; t.status.textContent = 'Reconnecting'; },
+    onLog: () => {},
+  });
+  t.session = s;
+  s.start();
+}
+
+async function rotate(t) {
+  if (platform(t.d) === 'android') return post(`/deck/rotate?id=${enc(t.d.id)}`).catch((e) => toast(e.message));
+  const next = t.orient === 'portrait' ? 'landscape-left' : 'portrait';
+  try { await post(`/devices/${enc(t.d.id)}/orientation?value=${next}`); t.orient = next; layout(t); } catch (e) { toast(e.message); }
+}
+
+async function shutdown(t) {
+  if (!confirm(`Shut down ${label(t.d)}?`)) return;
+  try { await post(`/devices/${enc(t.d.id)}/shutdown`); } catch (e) { toast(e.message); }
+  refresh();
+}
+
+function makeTile(d) {
+  const el = document.createElement('article');
+  el.className = `tile ${platform(d)}`;
+  el.dataset.id = d.id;
+  el.draggable = arranging;
+  if (arranging) el.tabIndex = 0;
+  for (const x of el.querySelectorAll('.screen, .bar, .facts')) x.inert = arranging;
+  el.innerHTML = '<div class="card"><div class="frame"><div class="screen"><canvas></canvas><div class="status">Connecting</div></div></div></div><div class="cap"><b></b><span></span></div><div class="facts"></div><div class="bar"></div>';
+  const t = { d, el, frameEl: el.querySelector('.frame'), screenEl: el.querySelector('.screen'), canvas: el.querySelector('canvas'), status: el.querySelector('.status'), meta: el.querySelector('.cap span'), facts: el.querySelector('.facts'), orient: 'portrait', link: true };
+  el.querySelector('.cap b').textContent = label(d);
+  t.meta.textContent = os(d);
+  t.transport = new Transport({ send: (p) => t.session?.send(p), log: (m, err) => err && toast(`${label(t.d)}: ${m}`) });
+  const press = (b) => () => t.transport.button({ type: 'button', button: b });
+  const actions = platform(d) === 'ios'
+    ? [['home', 'Home', press('home')], ['recents', 'App switcher', press('app-switcher')], ['lock', 'Lock', press('lock')]]
+    : [['back', 'Back', press('back')], ['home', 'Home', press('home')], ['recents', 'Recent apps', press('app-switcher')], ['lock', 'Power', press('power')]];
+  actions.push(['rotate', 'Rotate', () => rotate(t)], ['power', 'Shut down', () => shutdown(t)]);
+  const bar = el.querySelector('.bar');
+  for (const [i, name, fn] of actions) {
+    const b = document.createElement('button');
+    b.innerHTML = `<svg viewBox="0 0 24 24">${icon[i]}</svg>`;
+    b.title = name;
+    b.setAttribute('aria-label', `${name}, ${label(d)}`);
+    if (i === 'power') b.className = 'off';
+    b.onclick = () => fn(b);
+    bar.append(b);
+  }
+  let dwell;
+  el.addEventListener('pointerenter', () => { dwell = setTimeout(() => heat(t), 150); });
+  el.addEventListener('pointerleave', () => clearTimeout(dwell));
+  el.addEventListener('pointerdown', () => heat(t), true);
+  el.addEventListener('focusin', () => heat(t));
+  return t;
+}
+
+function render() {
+  let shown = 0;
+  for (const t of tiles.values()) {
+    t.el.hidden = filter !== 'all' && platform(t.d) !== filter;
+    shown += !t.el.hidden;
+  }
+  $('#empty').hidden = shown > 0;
+  const n = tiles.size;
+  $('#count').textContent = n ? `${n} ${n === 1 ? 'device' : 'devices'} live` : 'Nothing running';
+}
+
+const linkTargets = () => [...tiles.values()].filter((t) => t.link && t.d.state === 'ready');
+
+function goLabel() {
+  const k = linkTargets().length;
+  $('#go').textContent = `Open on ${k} ${k === 1 ? 'device' : 'devices'}`;
+  $('#go').disabled = !k;
+}
+
+function showTargets() {
+  const live = [...tiles.values()].filter((t) => t.d.state === 'ready');
+  const box = $('#targets');
+  if (!live.length) { box.innerHTML = '<p class="none">Nothing running.</p>'; goLabel(); return; }
+  box.replaceChildren(...live.map((t) => {
+    const row = document.createElement('label');
+    row.className = 'item';
+    row.innerHTML = '<input type="checkbox"><b></b><span></span>';
+    const box = row.querySelector('input');
+    box.checked = t.link;
+    box.onchange = () => { t.link = box.checked; goLabel(); };
+    row.querySelector('b').textContent = label(t.d);
+    row.querySelector('span').textContent = os(t.d);
+    return row;
+  }));
+  goLabel();
+}
+
+async function openLink(e) {
+  e.preventDefault();
+  const url = $('#url').value.trim();
+  if (!/^[a-z][\w+.-]*:/i.test(url)) return toast('Type a link with a scheme, like myapp://path or https://site');
+  const targets = linkTargets();
+  const results = await Promise.allSettled(targets.map((t) => post(platform(t.d) === 'android'
+    ? `/deck/openurl?id=${enc(t.d.id)}&url=${enc(url)}`
+    : `/devices/${enc(t.d.id)}/openurl?url=${enc(url)}`)));
+  const bad = results.flatMap((r, i) => (r.status === 'rejected' ? [`${label(targets[i].d)}: ${r.reason.message}`] : []));
+  const safari = results.some((r) => r.value?.routing === 'browser');
+  if (!bad.length) $('#linker').close();
+  toast(`Opened on ${targets.length - bad.length} of ${targets.length}.${bad.length ? ` ${bad.join('. ')}.` : ''}${safari ? ' On iOS, https links open Safari unless an app claims the domain.' : ''}`);
+  const recent = [url, ...JSON.parse(localStorage.simDeckLinks || '[]').filter((x) => x !== url)].slice(0, 8);
+  localStorage.simDeckLinks = JSON.stringify(recent);
+  showRecent();
+}
+
+function showRecent() {
+  $('#recent').replaceChildren(...JSON.parse(localStorage.simDeckLinks || '[]').map((v) => Object.assign(document.createElement('option'), { value: v })));
+}
+
+async function slimFacts() {
+  let list = [];
+  try { list = await (await fetch('/deck/slim')).json(); } catch { return; }
+  for (const s of list) {
+    const t = tiles.get(s.udid);
+    if (!t) continue;
+    const slim = s.managedDisabled > 0;
+    const [major, minor] = s.osVersion.split('.').map(Number);
+    const can = major > 18 || (major === 18 && minor >= 5);
+    const tag = document.createElement(can ? 'button' : 'span');
+    tag.className = `tag${slim ? ' slim' : ''}`;
+    tag.textContent = slim ? 'Slim' : 'Stock';
+    if (can) {
+      tag.title = slim ? 'Restore stock (restarts the simulator)' : 'Slim it (restarts the simulator)';
+      tag.setAttribute('aria-label', `${tag.textContent}, ${label(t.d)}. ${tag.title}`);
+      tag.disabled = !!t.busy;
+      tag.onclick = () => switchSlim(t, !slim);
+    }
+    t.facts.replaceChildren(tag, ` · ${(s.memory.bytes / 1e9).toFixed(1)} GB`);
+    t.facts.title = `${s.managedDisabled} of ${s.managedTotal} background services off${can ? '' : '. SimSlim needs iOS 18.5 or newer to switch it'}`;
+  }
+}
+
+async function switchSlim(t, on) {
+  if (!confirm(on
+    ? `Slim ${label(t.d)}? It restarts the simulator and turns off background services like push, photos and iCloud until you switch it back. Web services stay on, so links keep working.`
+    : `Restore ${label(t.d)} to stock? It restarts the simulator.`)) return;
+  t.busy = on ? 'Slimming' : 'Restoring stock';
+  t.facts.querySelector('button').disabled = true;
+  t.session?.stop();
+  t.session = null;
+  t.live = false;
+  t.status.hidden = false;
+  t.status.textContent = t.busy;
+  try { toast(`${label(t.d)} is ${(await post(`/deck/slim?id=${enc(t.d.id)}&on=${on ? 1 : 0}`)).mode} now`); }
+  catch (e) { toast(`${label(t.d)}: ${e.message}`); }
+  t.busy = null;
+  t.orient = 'portrait';
+  await refresh();
+  slimFacts();
+}
+
+const savedOrder = () => JSON.parse(localStorage.vitrineOrder || '[]');
+
+function place(el) {
+  const order = savedOrder(), i = order.indexOf(el.dataset.id);
+  const before = i < 0 ? null : [...grid.querySelectorAll('.tile')].find((c) => { const j = order.indexOf(c.dataset.id); return j < 0 || j > i; });
+  grid.insertBefore(el, before ?? null);
+}
+
+function saveOrder() {
+  const shown = [...grid.querySelectorAll('.tile')].map((el) => el.dataset.id);
+  localStorage.vitrineOrder = JSON.stringify([...shown, ...savedOrder().filter((id) => !shown.includes(id))]);
+}
+
+function arrange(on) {
+  arranging = on;
+  if (on && grid.contains(document.activeElement)) document.activeElement.blur();
+  grid.classList.toggle('arranging', on);
+  const b = $('#arrange');
+  b.innerHTML = `<svg viewBox="0 0 24 24">${icon[on ? 'check' : 'grip']}</svg>`;
+  b.title = on ? 'Done rearranging' : 'Rearrange tiles (drag them, or focus one and use the arrow keys)';
+  b.setAttribute('aria-label', on ? 'Done rearranging' : 'Rearrange tiles');
+  b.setAttribute('aria-pressed', String(on));
+  for (const t of tiles.values()) {
+    t.el.draggable = on;
+    if (on) t.el.tabIndex = 0; else t.el.removeAttribute('tabindex');
+    for (const x of t.el.querySelectorAll('.screen, .bar, .facts')) x.inert = on;
+  }
+}
+
+grid.addEventListener('dragstart', (e) => {
+  dragged = arranging && e.target.closest?.('.tile');
+  if (!dragged) return e.preventDefault();
+  dragged.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+});
+grid.addEventListener('dragover', (e) => {
+  if (!dragged) return;
+  e.preventDefault();
+  const over = e.target.closest?.('.tile');
+  if (!over || over === dragged) return;
+  const r = over.getBoundingClientRect();
+  grid.insertBefore(dragged, e.clientX < r.left + r.width / 2 ? over : over.nextSibling);
+});
+grid.addEventListener('drop', (e) => e.preventDefault());
+grid.addEventListener('dragend', () => {
+  dragged?.classList.remove('dragging');
+  dragged = null;
+  saveOrder();
+});
+grid.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (!arranging || !el.classList?.contains('tile')) return;
+  const prev = el.previousElementSibling, next = el.nextElementSibling;
+  if (e.key === 'ArrowLeft' && prev?.classList.contains('tile')) grid.insertBefore(el, prev);
+  else if (e.key === 'ArrowRight' && next?.classList.contains('tile')) grid.insertBefore(next, el);
+  else return;
+  e.preventDefault();
+  el.focus();
+  saveOrder();
+});
+
+async function refresh() {
+  try { devices = (await (await fetch('/devices.json')).json()).devices.filter((d) => d.kind.reality !== 'physical'); }
+  catch { return toast('baguette is not answering'); }
+  const on = devices.filter((d) => d.state !== 'off' && d.state !== 'unavailable');
+  for (const [id, t] of tiles) {
+    if (t.busy || on.some((d) => d.id === id)) continue;
+    t.session?.stop(); t.screen?.detach(); t.keyboard?.detach(); t.el.remove(); tiles.delete(id);
+    if (hot === t) hot = null;
+  }
+  for (const d of on) {
+    let t = tiles.get(d.id);
+    if (!t) { t = makeTile(d); tiles.set(d.id, t); place(t.el); }
+    t.d = d;
+    if (t.busy) continue;
+    if (d.state === 'ready' && !t.live) start(t);
+    else if (d.state !== 'ready') { t.status.hidden = false; t.status.textContent = 'Booting'; }
+  }
+  render();
+}
+
+function list() {
+  const q = $('#search').value.trim().toLowerCase();
+  const running = new Set(devices.filter((d) => d.state !== 'off').map(label));
+  const off = devices.filter((d) => d.state === 'off' && !running.has(label(d)) && `${label(d)} ${os(d)}`.toLowerCase().includes(q));
+  const box = $('#list');
+  if (!off.length) { box.innerHTML = '<p class="none">Nothing to boot.</p>'; return; }
+  box.replaceChildren(...off.map((d) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = '<b></b><span></span><button class="pill">Boot</button>';
+    row.querySelector('b').textContent = label(d);
+    row.querySelector('span').textContent = os(d);
+    row.querySelector('button').onclick = () => {
+      $('#picker').close();
+      const slim = platform(d) === 'ios' && $('#slim').checked;
+      toast(`Booting ${label(d)}${slim ? ' slim' : ''}`);
+      const booting = platform(d) === 'ios' ? post(`/deck/boot?id=${enc(d.id)}&slim=${slim ? 1 : 0}`) : post(`/devices/${enc(d.id)}/boot`);
+      booting.then((r) => { if (r.mode) toast(`${label(d)} booted ${r.mode}`); refresh(); slimFacts(); }, (e) => toast(`${label(d)}: ${e.message}`));
+      setTimeout(refresh, 1500);
+    };
+    return row;
+  }));
+}
+
+$('#filter').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  filter = b.dataset.f;
+  for (const x of $('#filter').children) x.setAttribute('aria-pressed', String(x === b));
+  render();
+};
+const size = $('#size');
+size.value = localStorage.simDeckSize || 300;
+document.documentElement.style.setProperty('--w', `${size.value}px`);
+size.oninput = () => { localStorage.simDeckSize = size.value; document.documentElement.style.setProperty('--w', `${size.value}px`); };
+$('#add').onclick = () => { $('#search').value = ''; list(); $('#picker').showModal(); $('#search').focus(); };
+$('#close').onclick = () => $('#picker').close();
+$('#search').oninput = list;
+$('#slim').checked = localStorage.simDeckSlim !== '0';
+$('#slim').onchange = () => { localStorage.simDeckSlim = $('#slim').checked ? '1' : '0'; };
+$('#link').onsubmit = openLink;
+$('#openLink').onclick = () => { showTargets(); $('#linker').showModal(); $('#url').focus(); };
+$('#closeLink').onclick = () => $('#linker').close();
+$('#arrange').onclick = () => arrange(!arranging);
+arrange(false);
+showRecent();
+
+refresh().then(slimFacts);
+setInterval(refresh, 3000);
+setInterval(slimFacts, 60000);
+</script>
+</body>
+</html>
