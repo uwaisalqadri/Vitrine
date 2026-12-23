@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
@@ -103,4 +104,5 @@ server.on('upgrade', (req, sock, head) => {
 if (!(await fetch(`http://${UP_HOST}/devices.json`).then(() => true, () => false))) {
   spawn('/opt/homebrew/bin/baguette', ['serve'], { stdio: 'inherit' }).on('error', () => console.error('baguette not found: brew install baguette'));
 }
+server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is busy. Vitrine may already be running at http://127.0.0.1:${PORT}` : e.message); process.exit(1); });
 server.listen(PORT, '127.0.0.1', () => console.log(`Vitrine on http://127.0.0.1:${PORT}`));

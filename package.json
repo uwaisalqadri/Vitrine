@@ -5,6 +5,9 @@
   "license": "MIT",
   "description": "One page that shows and drives every iOS simulator and Android emulator on this Mac, built on baguette and SimSlim",
   "type": "module",
+  "bin": {
+    "vitrine": "server.mjs"
+  },
   "scripts": {
     "start": "node server.mjs"
   },

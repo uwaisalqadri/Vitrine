@@ -15,21 +15,30 @@ One page that shows and drives every running iOS simulator and Android emulator 
 - Rearrange the tiles with the grip button (six dots) next to Open link: drag a tile where you want it, or focus it and use the left and right arrow keys. Screens ignore input while the layout is unlocked, so press the check to finish. The order is saved in the browser.
 - Each iOS tile shows whether it runs slim or stock, and how much memory it uses. On iOS 18.5 or newer, click the Slim or Stock tag to switch. That restarts the simulator, and slimming stays on for later boots until you switch it back.
 
-## Requirements
+## Quick start
 
-- macOS with Xcode and at least one iOS Simulator runtime
-- Node.js 20 or newer
-- baguette: `brew install baguette`
+On a Mac with Xcode, an iOS Simulator runtime and Node.js 20 or newer:
+
+```bash
+brew install baguette && npx -y github:uwaisalqadri/Vitrine
+```
+
+Then open http://127.0.0.1:4545. Vitrine starts `baguette serve` itself when nothing answers on port 8421. To start it again later, `npx -y github:uwaisalqadri/Vitrine` is enough.
+
+Use `github:uwaisalqadri/Vitrine`, not `npx vitrine`, which would run an unrelated package from the npm registry.
+
+## Optional
+
 - For Android: the Android SDK at `~/Library/Android/sdk` and an emulator
 - For slimming: MobAI, which installs SimSlim at `~/Library/Application Support/mobai/bin/simslim`. Without it, simulators boot as they are.
 
-## Run
+## Working on Vitrine
 
 ```bash
-npm start
+git clone https://github.com/uwaisalqadri/Vitrine.git && cd Vitrine && npm start
 ```
 
-Then open http://127.0.0.1:4545. The server starts `baguette serve` itself when nothing answers on port 8421.
+There are no npm dependencies, so there is nothing to install.
 
 ## How it works
 
